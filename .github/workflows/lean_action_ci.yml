@@ -1,0 +1,38 @@
+name: Lean Action CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # Allows a manual run from the Actions tab
+
+# Read-only: this workflow cannot change the repository or publish anything.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run, to save minutes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # A build from scratch also compiles the parts of Foundation that are used, and can take
+    # an hour or more. Compiled files are saved only when the build finishes.
+    timeout-minutes: 180
+    steps:
+      # Actions are pinned to exact commits, so they cannot change unnoticed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the Lean version in lean-toolchain, downloads the prebuilt
+      # Mathlib cache, and runs `lake build`.
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+
+      - name: Run all verification checks
+        run: bash scripts/check.sh
+
+      - name: Check that pinned versions did not change
+        run: git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json

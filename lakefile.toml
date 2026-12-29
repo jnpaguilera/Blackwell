@@ -1,0 +1,30 @@
+name = "Blackwell"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["Blackwell"]
+# Our files import Mathlib and Foundation without using Lean's module system. Without this setting,
+# Lake repeats a harmless warning about it once per import path, which amounts to gigabytes of output.
+allowNonModules = true
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false # an undeclared name in a statement is an error, not a new variable
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false # no copyright header required in each file
+weak.linter.style.numericProjections = false # allow `h.1`, `h.2`
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0"
+
+# Foundation must be built against the same Mathlib version as above, so update the two together.
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation"
+rev = "551b8952f7be7e6abb31ff3bcde462cd7fef871f"
+
+[[lean_lib]]
+name = "Blackwell"
